@@ -1,0 +1,10 @@
+{
+  "name": "Smart Agent",
+  "short_name": "Smart Agent",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#111827",
+  "lang": "ar",
+  "dir": "rtl"
+}

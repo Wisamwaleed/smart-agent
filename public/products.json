@@ -1,0 +1,29 @@
+[
+  {
+    "id": "p1",
+    "name": "سماعات لاسلكية",
+    "category": "electronics",
+    "price": 35,
+    "tags": ["سماعات", "بلوتوث", "رياضة"],
+    "stock": 20,
+    "popularity": 80
+  },
+  {
+    "id": "p2",
+    "name": "ساعة ذكية",
+    "category": "electronics",
+    "price": 60,
+    "tags": ["ساعة", "رياضة", "صحة"],
+    "stock": 15,
+    "popularity": 75
+  },
+  {
+    "id": "p3",
+    "name": "حقيبة رياضية",
+    "category": "sports",
+    "price": 25,
+    "tags": ["رياضة", "حقيبة", "سفر"],
+    "stock": 30,
+    "popularity": 65
+  }
+]

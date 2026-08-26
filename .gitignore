@@ -1,0 +1,4 @@
+.env
+node_modules/
+memory.json
+data/events.json
