@@ -1,321 +1,1481 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang='ar' dir='rtl'>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#111827">
-
-<link rel="manifest" href="/manifest.json">
-
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1.0, viewport-fit=cover'>
+<meta name='theme-color' content='#0f172a'>
+<meta name='color-scheme' content='light'>
+<link rel='manifest' href='/manifest.json'>
 <title>Smart Agent</title>
-
 <style>
-* { box-sizing: border-box; }
+:root {
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --primary-soft: #eff6ff;
+  --surface: #ffffff;
+  --surface-muted: #f8fafc;
+  --background: #eaf0f8;
+  --text: #172033;
+  --text-muted: #64748b;
+  --border: #dfe7f1;
+  --danger: #dc2626;
+  --success: #16a34a;
+  --shadow: 0 22px 55px rgba(15, 23, 42, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  min-height: 100%;
+}
 
 body {
   margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f5f7fb;
-  height: 100vh;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  font-family: Arial, Tahoma, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 15% 10%, rgba(37, 99, 235, 0.15), transparent 32%),
+    radial-gradient(circle at 85% 90%, rgba(14, 165, 233, 0.12), transparent 30%),
+    var(--background);
+}
+
+button,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  border: 0;
+  cursor: pointer;
+}
+
+button:disabled,
+select:disabled,
+textarea:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
+button:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgba(96, 165, 250, 0.45);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  right: 8px;
+  z-index: 100;
+  padding: 10px 14px;
+  border-radius: 10px;
+  color: #ffffff;
+  background: #0f172a;
+  transform: translateY(-150%);
+  transition: transform 0.2s ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
 }
 
 .container {
-  max-width: 950px;
+  width: min(1080px, 100%);
   height: 100vh;
+  height: 100dvh;
   margin: auto;
-  background: white;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
 .header {
-  background: #111827;
-  color: white;
-  padding: 15px;
-  text-align: center;
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px 20px;
+  color: #ffffff;
+  background: linear-gradient(135deg, #0f172a 0%, #172554 52%, #1e3a8a 100%);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 12px;
+}
+
+.brand-icon {
+  width: 45px;
+  height: 45px;
+  flex: 0 0 45px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 15px;
+  font-size: 24px;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.brand-copy {
+  min-width: 0;
 }
 
 .header h1 {
   margin: 0;
-  font-size: 25px;
+  font-size: clamp(20px, 3vw, 26px);
+  line-height: 1.15;
+  letter-spacing: 0.2px;
+}
+
+.connection-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+  color: #cbd5e1;
+  font-size: 12px;
+}
+
+.connection-status::before {
+  width: 8px;
+  height: 8px;
+  content: '';
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.12);
+}
+
+.connection-status.offline::before {
+  background: #f87171;
+  box-shadow: 0 0 0 4px rgba(248, 113, 113, 0.12);
 }
 
 .header-tools {
-  margin-top: 10px;
   display: flex;
-  justify-content: center;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
-select,
+.header select,
 .header button {
+  min-height: 39px;
   padding: 8px 12px;
-  border: 0;
-  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 11px;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.11);
+  backdrop-filter: blur(8px);
+  transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
 }
 
-#installBtn {
-  display: none;
+.header select {
+  color-scheme: dark;
+}
+
+.header select option {
+  color: #111827;
+  background: #ffffff;
+}
+
+.header button:hover,
+.header select:hover {
+  border-color: rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.19);
+}
+
+.header button:active {
+  transform: translateY(1px);
 }
 
 #chat {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
-  padding: 20px;
-  background: #f8fafc;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+  padding: 24px clamp(14px, 4vw, 34px) 30px;
+  background:
+    linear-gradient(rgba(248, 250, 252, 0.94), rgba(248, 250, 252, 0.94)),
+    radial-gradient(circle at center, #dbeafe 1px, transparent 1px);
+  background-size: auto, 24px 24px;
+  scrollbar-color: #cbd5e1 transparent;
+  scrollbar-width: thin;
+}
+
+#chat::-webkit-scrollbar {
+  width: 8px;
+}
+
+#chat::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: #cbd5e1;
+  background-clip: padding-box;
 }
 
 .message {
-  max-width: 82%;
-  padding: 12px 15px;
+  position: relative;
+  width: fit-content;
+  max-width: min(82%, 720px);
   margin: 10px 0;
-  border-radius: 15px;
-  line-height: 1.6;
+  padding: 12px 16px;
+  border-radius: 18px;
+  line-height: 1.7;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  animation: message-in 0.22s ease-out;
 }
 
-.user {
-  background: #111827;
-  color: white;
-  margin-left: auto;
+.message.user {
+  margin-inline-end: auto;
+  color: #ffffff;
+  border-end-end-radius: 6px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.2);
 }
 
-.assistant {
-  background: white;
-  color: #222;
-  margin-right: auto;
-  border: 1px solid #e5e7eb;
+.message.assistant {
+  margin-inline-start: auto;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-end-start-radius: 6px;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 7px 20px rgba(15, 23, 42, 0.06);
+}
+
+.message.error {
+  color: #991b1b;
+  border-color: #fecaca;
+  background: #fff7f7;
+}
+
+.thinking {
+  display: inline-flex;
+  align-items: center;
+  min-width: 138px;
+  gap: 4px;
+  color: var(--text-muted);
+}
+
+.thinking-label {
+  margin-inline-end: 3px;
+}
+
+.thinking-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--primary);
+  animation: thinking-bounce 1.15s infinite ease-in-out;
+}
+
+.thinking-dot:nth-child(3) {
+  animation-delay: 0.15s;
+}
+
+.thinking-dot:nth-child(4) {
+  animation-delay: 0.3s;
 }
 
 .recommend-title {
-  margin: 20px 0 10px;
-  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 25px 0 12px;
+  color: #1e293b;
+  font-weight: 700;
 }
 
 .products {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
 }
 
 .product {
-  background: white;
-  border: 1px solid #e5e7eb;
-  border-radius: 14px;
-  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  min-height: 180px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.product:hover {
+  transform: translateY(-2px);
+  border-color: #bfdbfe;
+  box-shadow: 0 12px 28px rgba(37, 99, 235, 0.11);
 }
 
 .product h3 {
-  margin-top: 0;
+  margin: 0 0 9px;
+  color: #0f172a;
+  font-size: 17px;
 }
 
-.product button {
-  padding: 8px 12px;
-  margin: 3px;
+.product-price {
+  color: var(--primary-dark);
+  font-weight: 700;
+}
+
+.product-tags {
+  flex: 1;
+  margin: 10px 0 14px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.product-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.product-actions button {
+  flex: 1;
+  min-width: 84px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  color: var(--primary-dark);
+  background: var(--primary-soft);
+  transition: color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.product-actions button:hover {
+  color: #ffffff;
+  background: var(--primary);
+}
+
+.product-actions button.purchase-button {
+  color: #ffffff;
+  background: var(--primary);
+}
+
+.product-actions button:active {
+  transform: scale(0.98);
 }
 
 .file-info {
-  display: none;
-  padding: 8px 15px;
-  background: #eef2ff;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 0;
+  padding: 10px clamp(12px, 3vw, 20px);
+  border-top: 1px solid #dbeafe;
+  color: #1e3a8a;
+  background: #eff6ff;
+}
+
+.file-icon {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #dbeafe;
+}
+
+.file-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.file-name {
+  display: block;
+  overflow: hidden;
+  color: #1e3a8a;
+  font-size: 14px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-meta {
+  display: block;
+  margin-top: 2px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.remove-file {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 10px;
+  color: #991b1b;
+  background: #fee2e2;
+}
+
+.composer {
+  position: relative;
+  z-index: 4;
+  padding: 12px clamp(10px, 3vw, 18px) calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.05);
+  backdrop-filter: blur(12px);
 }
 
 .input-area {
   display: flex;
-  gap: 7px;
-  padding: 12px;
-  border-top: 1px solid #ddd;
-  background: white;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 980px;
+  margin: auto;
+  padding: 7px;
+  border: 1px solid #cbd5e1;
+  border-radius: 18px;
+  background: #ffffff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.input-area:focus-within {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 4px rgba(96, 165, 250, 0.14);
+}
+
+.input-area.dragging {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.13);
 }
 
 #message {
   flex: 1;
   min-width: 0;
-  padding: 13px;
-  border: 1px solid #ccc;
-  border-radius: 12px;
+  min-height: 44px;
+  max-height: 140px;
+  resize: none;
+  overflow-y: auto;
+  padding: 11px 8px;
+  border: 0;
+  outline: 0;
+  color: var(--text);
+  background: transparent;
   font-size: 16px;
+  line-height: 1.45;
+}
+
+#message::placeholder {
+  color: #94a3b8;
+}
+
+.action-btn {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  color: #334155;
+  background: #f1f5f9;
+  font-size: 19px;
+  transition: color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.action-btn:hover {
+  color: var(--primary-dark);
+  background: #dbeafe;
+}
+
+.action-btn:active {
+  transform: scale(0.96);
+}
+
+.action-btn.listening {
+  color: #ffffff;
+  background: var(--danger);
+  animation: listening-pulse 1.3s infinite;
+}
+
+#sendButton {
+  min-width: 92px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 18px;
+  border-radius: 13px;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  box-shadow: 0 7px 15px rgba(37, 99, 235, 0.2);
+  font-weight: 700;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#sendButton:not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 9px 20px rgba(37, 99, 235, 0.27);
+}
+
+#sendButton:not(:disabled):active {
+  transform: translateY(0);
+}
+
+.send-spinner {
+  width: 16px;
+  height: 16px;
+  display: none;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+
+#sendButton.is-sending .send-spinner {
+  display: inline-block;
+}
+
+.composer-hint {
+  margin: 7px 8px 0;
+  color: #94a3b8;
+  text-align: center;
+  font-size: 11px;
+}
+
+.toast {
+  position: fixed;
+  z-index: 50;
+  right: 50%;
+  bottom: calc(98px + env(safe-area-inset-bottom));
+  width: max-content;
+  max-width: min(90vw, 520px);
+  padding: 11px 16px;
+  border-radius: 12px;
+  color: #ffffff;
+  background: #334155;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25);
+  transform: translateX(50%);
+  animation: toast-in 0.2s ease-out;
+}
+
+.toast.error {
+  background: #991b1b;
+}
+
+@keyframes message-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes thinking-bounce {
+  0%, 60%, 100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes listening-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(220, 38, 38, 0);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(50%, 8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(50%, 0);
+  }
+}
+
+@media (max-width: 700px) {
+  .header {
+    align-items: flex-start;
+    padding: 12px;
+  }
+
+  .brand {
+    gap: 8px;
+  }
+
+  .brand-icon {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+    border-radius: 12px;
+    font-size: 21px;
+  }
+
+  .connection-status {
+    margin-top: 3px;
+  }
+
+  .header-tools {
+    max-width: 58%;
+    gap: 5px;
+  }
+
+  .header select,
+  .header button {
+    min-height: 36px;
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+
+  #chat {
+    padding: 16px 11px 22px;
+  }
+
+  .message {
+    max-width: 92%;
+    padding: 11px 14px;
+  }
+
+  .products {
+    grid-template-columns: 1fr;
+  }
+
+  .composer {
+    padding: 8px 7px calc(8px + env(safe-area-inset-bottom));
+  }
+
+  .input-area {
+    gap: 5px;
+    padding: 5px;
+    border-radius: 16px;
+  }
+
+  .action-btn {
+    width: 40px;
+    height: 42px;
+    flex-basis: 40px;
+    border-radius: 11px;
+  }
+
+  #message {
+    min-height: 42px;
+    padding: 10px 5px;
+  }
+
+  #sendButton {
+    min-width: 50px;
+    height: 42px;
+    padding: 0 12px;
+    border-radius: 11px;
+  }
+
+  #sendButton .send-label {
+    display: none;
+  }
+
+  #sendButton::after {
+    content: '➤';
+    transform: rotate(180deg);
+    font-size: 17px;
+  }
+
+  #sendButton.is-sending::after {
+    display: none;
+  }
+
+  .composer-hint {
+    display: none;
+  }
+}
+
+@media (max-width: 430px) {
+  .header {
+    gap: 8px;
+  }
+
+  .brand-icon {
+    display: none;
+  }
+
+  .header h1 {
+    font-size: 18px;
+  }
+
+  .header-tools {
+    max-width: 66%;
+  }
+
+  #soundBtn {
+    width: 40px;
+    overflow: hidden;
+    padding-inline: 9px;
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 1081px) {
+  .container {
+    height: calc(100vh - 28px);
+    height: calc(100dvh - 28px);
+    margin-top: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+
+<style id="smart-agent-ai-theme">
+:root {
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --primary-soft: #eff6ff;
+  --surface: #ffffff;
+  --surface-muted: #f8fafc;
+  --background: #eaf0f8;
+  --text: #172033;
+  --text-muted: #64748b;
+  --border: #dfe7f1;
+  --danger: #dc2626;
+  --success: #16a34a;
+  --shadow: 0 22px 55px rgba(15, 23, 42, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 15% 10%, rgba(37, 99, 235, 0.15), transparent 32%),
+    radial-gradient(circle at 85% 90%, rgba(14, 165, 233, 0.12), transparent 30%),
+    var(--background);
+}
+
+button,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+select {
+  -webkit-tap-highlight-color: transparent;
 }
 
 button {
   border: 0;
-  background: #111827;
-  color: white;
-  border-radius: 10px;
   cursor: pointer;
 }
 
-.action-btn {
-  min-width: 48px;
+button:disabled,
+select:disabled,
+textarea:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
+button:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgba(96, 165, 250, 0.45);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  right: 8px;
+  z-index: 100;
+  padding: 10px 14px;
+  border-radius: 10px;
+  color: #ffffff;
+  background: #0f172a;
+  transform: translateY(-150%);
+  transition: transform 0.2s ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.container {
+  width: min(1080px, 100%);
+  height: 100vh;
+  height: 100dvh;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.header {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px 20px;
+  color: #ffffff;
+  background: linear-gradient(135deg, #0f172a 0%, #172554 52%, #1e3a8a 100%);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 12px;
+}
+
+.brand-icon {
+  width: 45px;
+  height: 45px;
+  flex: 0 0 45px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 15px;
+  font-size: 24px;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.brand-copy {
+  min-width: 0;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: clamp(20px, 3vw, 26px);
+  line-height: 1.15;
+  letter-spacing: 0.2px;
+}
+
+.connection-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+  color: #cbd5e1;
+  font-size: 12px;
+}
+
+.connection-status::before {
+  width: 8px;
+  height: 8px;
+  content: '';
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.12);
+}
+
+.connection-status.offline::before {
+  background: #f87171;
+  box-shadow: 0 0 0 4px rgba(248, 113, 113, 0.12);
+}
+
+.header-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.header select,
+.header button {
+  min-height: 39px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 11px;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.11);
+  backdrop-filter: blur(8px);
+  transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.header select {
+  color-scheme: dark;
+}
+
+.header select option {
+  color: #111827;
+  background: #ffffff;
+}
+
+.header button:hover,
+.header select:hover {
+  border-color: rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.19);
+}
+
+.header button:active {
+  transform: translateY(1px);
+}
+
+#chat {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+  padding: 24px clamp(14px, 4vw, 34px) 30px;
+  background:
+    linear-gradient(rgba(248, 250, 252, 0.94), rgba(248, 250, 252, 0.94)),
+    radial-gradient(circle at center, #dbeafe 1px, transparent 1px);
+  background-size: auto, 24px 24px;
+  scrollbar-color: #cbd5e1 transparent;
+  scrollbar-width: thin;
+}
+
+#chat::-webkit-scrollbar {
+  width: 8px;
+}
+
+#chat::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: #cbd5e1;
+  background-clip: padding-box;
+}
+
+.message {
+  position: relative;
+  width: fit-content;
+  max-width: min(82%, 720px);
+  margin: 10px 0;
+  padding: 12px 16px;
+  border-radius: 18px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  animation: message-in 0.22s ease-out;
+}
+
+.message.user {
+  margin-inline-end: auto;
+  color: #ffffff;
+  border-end-end-radius: 6px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.2);
+}
+
+.message.assistant {
+  margin-inline-start: auto;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-end-start-radius: 6px;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 7px 20px rgba(15, 23, 42, 0.06);
+}
+
+.message.error {
+  color: #991b1b;
+  border-color: #fecaca;
+  background: #fff7f7;
+}
+
+.thinking {
+  display: inline-flex;
+  align-items: center;
+  min-width: 138px;
+  gap: 4px;
+  color: var(--text-muted);
+}
+
+.thinking-label {
+  margin-inline-end: 3px;
+}
+
+.thinking-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--primary);
+  animation: thinking-bounce 1.15s infinite ease-in-out;
+}
+
+.thinking-dot:nth-child(3) {
+  animation-delay: 0.15s;
+}
+
+.thinking-dot:nth-child(4) {
+  animation-delay: 0.3s;
+}
+
+.recommend-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 25px 0 12px;
+  color: #1e293b;
+  font-weight: 700;
+}
+
+.products {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+
+.product {
+  display: flex;
+  flex-direction: column;
+  min-height: 180px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.product:hover {
+  transform: translateY(-2px);
+  border-color: #bfdbfe;
+  box-shadow: 0 12px 28px rgba(37, 99, 235, 0.11);
+}
+
+.product h3 {
+  margin: 0 0 9px;
+  color: #0f172a;
+  font-size: 17px;
+}
+
+.product-price {
+  color: var(--primary-dark);
+  font-weight: 700;
+}
+
+.product-tags {
+  flex: 1;
+  margin: 10px 0 14px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.product-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.product-actions button {
+  flex: 1;
+  min-width: 84px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  color: var(--primary-dark);
+  background: var(--primary-soft);
+  transition: color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.product-actions button:hover {
+  color: #ffffff;
+  background: var(--primary);
+}
+
+.product-actions button.purchase-button {
+  color: #ffffff;
+  background: var(--primary);
+}
+
+.product-actions button:active {
+  transform: scale(0.98);
+}
+
+.file-info {
+</style>
+
+<style id="developer-panel-style">
+#developerButton {
+  padding: 8px 12px;
+}
+#developerOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.55);
+  z-index: 99990;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+#developerOverlay.open {
+  display: flex;
+}
+#developerPanel {
+  width: 100%;
+  max-width: 650px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: #111827;
+  color: white;
+  border-radius: 22px 22px 0 0;
+  padding: 18px;
+}
+.dev-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.dev-panel-header h2 {
+  margin: 0;
+  font-size: 21px;
+}
+.dev-close {
+  width: 42px;
+  height: 42px;
   font-size: 20px;
+  background: #374151;
 }
-
-#sendButton {
-  padding: 0 18px;
-  font-size: 15px;
+.dev-card {
+  background: #1f2937;
+  border: 1px solid #374151;
+  border-radius: 15px;
+  padding: 13px;
+  margin-bottom: 12px;
 }
-
-.listening {
+.dev-card label {
+  display: block;
+  margin-bottom: 7px;
+  font-weight: bold;
+}
+.dev-card input,
+.dev-card textarea {
+  width: 100%;
+  border: 1px solid #4b5563;
+  border-radius: 11px;
+  background: #111827;
+  color: white;
+  padding: 12px;
+  font-size: 16px;
+}
+.dev-card textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+.dev-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.dev-action {
+  width: 100%;
+  padding: 12px;
+  margin-top: 8px;
+}
+.dev-green {
+  background: #15803d;
+}
+.dev-red {
   background: #b91c1c;
 }
-
-@media(max-width:700px) {
-  .message { max-width: 92%; }
-
-  .input-area {
-    padding: 8px;
-    gap: 5px;
+.dev-blue {
+  background: #2563eb;
+}
+.dev-gray {
+  background: #4b5563;
+}
+.dev-status {
+  margin-top: 9px;
+  padding: 10px;
+  border-radius: 10px;
+  background: #111827;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  min-height: 42px;
+}
+.dev-note {
+  opacity: .7;
+  font-size: 12px;
+  margin-top: 6px;
+}
+@media(min-width:700px) {
+  #developerOverlay {
+    align-items: center;
   }
-
-  #sendButton {
-    padding: 0 12px;
+  #developerPanel {
+    border-radius: 22px;
+    max-height: 88vh;
   }
 }
 </style>
+
 </head>
-
 <body>
+<a class='skip-link' href='#message'>انتقل إلى مربع الرسالة</a>
 
-<div class="container">
+<div class='container'>
+  <header class='header'>
+    <div class='brand'>
+      <div class='brand-icon' aria-hidden='true'>🤖</div>
+      <div class='brand-copy'>
+        <h1>Smart Agent</h1>
+        <span id='connectionStatus' class='connection-status'>متصل وجاهز للمساعدة</span>
+      </div>
+    </div>
 
-  <div class="header">
-
-    <h1>🤖 Smart Agent</h1>
-
-    <div class="header-tools">
-
-      <select id="language">
-        <option value="ar-IQ">العربية</option>
-        <option value="ckb-IQ">کوردی</option>
-        <option value="en-US">English</option>
+    <div class='header-tools' aria-label='أدوات المحادثة'>
+      <select id='language' aria-label='لغة الإدخال الصوتي' title='لغة الإدخال الصوتي'>
+        <option value='ar-IQ'>العربية</option>
+        <option value='ckb-IQ'>کوردی</option>
+        <option value='en-US'>English</option>
       </select>
+      <button id='soundBtn' type='button' aria-pressed='true' title='تشغيل أو إيقاف قراءة الردود'>🔊 الصوت</button>
+      
+<button
+  id="developerButton"
+  type="button"
+  onclick="openDeveloperPanel()"
+>
+  🛠 تطوير
+</button>
 
-      <button id="soundBtn" onclick="toggleSound()">
-        🔊 الصوت
-      </button>
-
-      <button id="installBtn">
-        📲 تثبيت
-      </button>
-
+<button id='installBtn' type='button' title='تثبيت التطبيق' hidden>📲 تثبيت</button>
     </div>
+  </header>
 
+  <main id='chat' role='log' aria-live='polite' aria-relevant='additions text' aria-label='سجل المحادثة' tabindex='0'>
+    <div class='message assistant' dir='auto'>مرحباً 👋 أنا جاهز لمساعدتك. اكتب سؤالك، استخدم الميكروفون، أو أرفق ملفاً لتحليله.</div>
+    <section id='recommendations' aria-label='التوصيات'></section>
+  </main>
+
+  <div id='fileInfo' class='file-info' role='status' hidden>
+    <span class='file-icon' aria-hidden='true'>📎</span>
+    <span class='file-copy'>
+      <span id='fileName' class='file-name'></span>
+      <span id='fileMeta' class='file-meta'></span>
+    </span>
+    <button id='removeFileButton' class='remove-file' type='button' aria-label='إزالة الملف المرفق' title='إزالة الملف'>✕</button>
   </div>
 
-
-  <div id="chat">
-
-    <div class="message assistant">
-      مرحباً 👋 كيف يمكنني مساعدتك؟
+  <footer class='composer'>
+    <div id='inputArea' class='input-area'>
+      <input id='fileInput' type='file' hidden accept='image/*,.pdf,.txt,.md,.csv'>
+      <button id='attachButton' class='action-btn' type='button' aria-label='إرفاق ملف' title='إرفاق ملف'>📎</button>
+      <button id='micButton' class='action-btn' type='button' aria-label='بدء الإدخال الصوتي' aria-pressed='false' title='إدخال صوتي'>🎤</button>
+      <textarea id='message' rows='1' maxlength='12000' dir='auto' placeholder='اكتب رسالتك هنا...' autocomplete='off' aria-label='نص الرسالة'></textarea>
+      <button id='sendButton' type='button' aria-label='إرسال الرسالة' aria-busy='false'>
+        <span class='send-spinner' aria-hidden='true'></span>
+        <span class='send-label'>إرسال</span>
+      </button>
     </div>
-
-    <div id="recommendations"></div>
-
-  </div>
-
-
-  <div id="fileInfo" class="file-info"></div>
-
-
-  <div class="input-area">
-
-    <input
-      id="fileInput"
-      type="file"
-      hidden
-      accept="image/*,.pdf,.txt,.md,.csv"
-    >
-
-    <button
-      class="action-btn"
-      onclick="document.getElementById('fileInput').click()"
-    >
-      📎
-    </button>
-
-    <button
-      id="micButton"
-      class="action-btn"
-      onclick="startVoice()"
-    >
-      🎤
-    </button>
-
-    <input
-      id="message"
-      type="text"
-      placeholder="اكتب أو تحدث..."
-      autocomplete="off"
-    >
-
-    <button
-      id="sendButton"
-      onclick="sendMessage()"
-    >
-      إرسال
-    </button>
-
-  </div>
-
+    <div class='composer-hint'>Enter للإرسال • Shift + Enter لسطر جديد • يمكنك سحب ملف وإفلاته هنا</div>
+  </footer>
 </div>
 
+<div id='toast' class='toast' role='status' aria-live='assertive' hidden></div>
 
 <script>
+'use strict';
 
-const recommendationUserId =
-  localStorage.getItem("recommendationUserId") ||
-  "user-" + Date.now();
+function getStorageValue(storageName, key) {
+  try {
+    return window[storageName].getItem(key);
+  } catch (error) {
+    return null;
+  }
+}
 
-localStorage.setItem(
-  "recommendationUserId",
-  recommendationUserId
-);
+function setStorageValue(storageName, key, value) {
+  try {
+    window[storageName].setItem(key, value);
+  } catch (error) {
+    console.log('Storage error:', error);
+  }
+}
 
+function removeStorageValue(storageName, key) {
+  try {
+    window[storageName].removeItem(key);
+  } catch (error) {
+    console.log('Storage error:', error);
+  }
+}
+
+const storedRecommendationUserId = getStorageValue('localStorage', 'recommendationUserId');
+const recommendationUserId = storedRecommendationUserId ||
+  (window.crypto && typeof window.crypto.randomUUID === 'function'
+    ? `user-${window.crypto.randomUUID()}`
+    : `user-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+
+setStorageValue('localStorage', 'recommendationUserId', recommendationUserId);
 
 let selectedFile = null;
-let soundEnabled = true;
+let soundEnabled = getStorageValue('localStorage', 'soundEnabled') !== 'off';
 let installPrompt = null;
+let sending = false;
+let activeRecognition = null;
+let toastTimer = null;
 
+const chat = document.getElementById('chat');
+const input = document.getElementById('message');
+const inputArea = document.getElementById('inputArea');
+const fileInput = document.getElementById('fileInput');
+const fileInfo = document.getElementById('fileInfo');
+const fileNameBox = document.getElementById('fileName');
+const fileMetaBox = document.getElementById('fileMeta');
+const removeFileButton = document.getElementById('removeFileButton');
+const attachButton = document.getElementById('attachButton');
+const micButton = document.getElementById('micButton');
+const language = document.getElementById('language');
+const sendButton = document.getElementById('sendButton');
+const sendLabel = sendButton.querySelector('.send-label');
+const recommendationsBox = document.getElementById('recommendations');
+const soundButton = document.getElementById('soundBtn');
+const installButton = document.getElementById('installBtn');
+const connectionStatus = document.getElementById('connectionStatus');
+const toast = document.getElementById('toast');
 
-const chat =
-  document.getElementById("chat");
+function showToast(message, type = 'info') {
+  window.clearTimeout(toastTimer);
+  toast.textContent = message;
+  toast.className = type === 'error' ? 'toast error' : 'toast';
+  toast.hidden = false;
+  toastTimer = window.setTimeout(() => {
+    toast.hidden = true;
+  }, 4200);
+}
 
-const input =
-  document.getElementById("message");
+function updateConnectionStatus() {
+  const online = navigator.onLine;
+  connectionStatus.textContent = online ? 'متصل وجاهز للمساعدة' : 'لا يوجد اتصال بالإنترنت';
+  connectionStatus.classList.toggle('offline', !online);
+}
 
-const fileInput =
-  document.getElementById("fileInput");
+function scrollToBottom(smooth = false) {
+  chat.scrollTo({
+    top: chat.scrollHeight,
+    behavior: smooth ? 'smooth' : 'auto'
+  });
+}
 
-const fileInfo =
-  document.getElementById("fileInfo");
+function autoResizeInput() {
+  input.style.height = 'auto';
+  input.style.height = `${Math.min(input.scrollHeight, 140)}px`;
+}
 
-const micButton =
-  document.getElementById("micButton");
+function formatFileSize(bytes) {
+  if (!Number.isFinite(bytes) || bytes <= 0) {
+    return 'حجم غير معروف';
+  }
 
-const language =
-  document.getElementById("language");
+  if (bytes < 1024) {
+    return `${bytes} بايت`;
+  }
 
+  if (bytes < 1024 * 1024) {
+    return `${(bytes / 1024).toFixed(1)} KB`;
+  }
 
-// ====================
-// تتبع السلوك
-// ====================
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
 
-async function trackEvent(
-  type,
-  productId = null,
-  searchText = ""
-) {
+function clearSelectedFile() {
+  selectedFile = null;
+  fileInput.value = '';
+  fileInfo.hidden = true;
+  fileNameBox.textContent = '';
+  fileMetaBox.textContent = '';
+}
 
+function selectFile(file) {
+  if (!file) {
+    return false;
+  }
+
+  if (file.size > 10 * 1024 * 1024) {
+    showToast('اختر ملفاً يقل حجمه عن 10 MB.', 'error');
+    fileInput.value = '';
+    return false;
+  }
+
+  selectedFile = file;
+  fileNameBox.textContent = file.name || 'ملف مرفق';
+  fileMetaBox.textContent = `${formatFileSize(file.size)}${file.type ? ` • ${file.type}` : ''}`;
+  fileInfo.hidden = false;
+  return true;
+}
+
+async function trackEvent(type, productId = null, searchText = '') {
   try {
-
-    await fetch("/event", {
-      method: "POST",
-
-      headers: {
-        "Content-Type": "application/json"
-      },
-
+    const response = await fetch('/event', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         userId: recommendationUserId,
         productId,
@@ -324,577 +1484,869 @@ async function trackEvent(
       })
     });
 
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
   } catch (error) {
-
-    console.log(
-      "Tracking error:",
-      error
-    );
+    console.log('Tracking error:', error);
   }
 }
-
-
-// ====================
-// التوصيات
-// ====================
 
 async function loadRecommendations() {
-
   try {
+    const response = await fetch('/recommend', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: recommendationUserId })
+    });
 
-    const response =
-      await fetch("/recommend", {
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
 
-        method: "POST",
-
-        headers: {
-          "Content-Type": "application/json"
-        },
-
-        body: JSON.stringify({
-          userId: recommendationUserId
-        })
-      });
-
-    const data =
-      await response.json();
-
-    renderRecommendations(
-      data.recommendations || []
-    );
-
+    const data = await response.json();
+    renderRecommendations(Array.isArray(data.recommendations) ? data.recommendations : []);
   } catch (error) {
-
-    console.log(
-      "Recommendation error",
-      error
-    );
+    console.log('Recommendation error:', error);
   }
 }
 
+function createProductButton(label, type, productId) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = label;
+  button.setAttribute('aria-label', `${label} المنتج`);
+
+  if (type === 'purchase') {
+    button.classList.add('purchase-button');
+  }
+
+  button.addEventListener('click', () => productAction(type, productId));
+  return button;
+}
 
 function renderRecommendations(products) {
-
-  const box =
-    document.getElementById(
-      "recommendations"
-    );
+  recommendationsBox.replaceChildren();
 
   if (!products.length) {
-
-    box.innerHTML = "";
     return;
   }
 
-  box.innerHTML = `
-    <div class="recommend-title">
-      ✨ مقترحات مناسبة لك
-    </div>
+  const title = document.createElement('div');
+  title.className = 'recommend-title';
+  title.textContent = '✨ مقترحات مناسبة لك';
 
-    <div class="products">
+  const productsContainer = document.createElement('div');
+  productsContainer.className = 'products';
 
-      ${products.map(product => `
+  for (const product of products) {
+    if (!product || typeof product !== 'object') {
+      continue;
+    }
 
-        <div class="product">
+    const productId = typeof product.id === 'string' ? product.id : '';
+    if (!productId) {
+      continue;
+    }
 
-          <h3>${product.name}</h3>
+    const card = document.createElement('article');
+    card.className = 'product';
 
-          <div>
-            السعر: ${product.price}
-          </div>
+    const name = document.createElement('h3');
+    name.textContent = typeof product.name === 'string' ? product.name : 'منتج';
 
-          <p>
-            ${(product.tags || []).join(" • ")}
-          </p>
+    const price = document.createElement('div');
+    price.className = 'product-price';
+    const safePrice = typeof product.price === 'number' && Number.isFinite(product.price)
+      ? new Intl.NumberFormat('ar-IQ').format(product.price)
+      : 'غير متوفر';
+    price.textContent = `السعر: ${safePrice}`;
 
-          <button
-            onclick="productAction(
-              'click',
-              '${product.id}'
-            )"
-          >
-            مشاهدة
-          </button>
+    const tags = document.createElement('p');
+    tags.className = 'product-tags';
+    const safeTags = Array.isArray(product.tags)
+      ? product.tags.filter(tag => typeof tag === 'string').slice(0, 20)
+      : [];
+    tags.textContent = safeTags.length ? safeTags.join(' • ') : 'تفاصيل إضافية متاحة عند المشاهدة';
 
-          <button
-            onclick="productAction(
-              'purchase',
-              '${product.id}'
-            )"
-          >
-            شراء
-          </button>
+    const actions = document.createElement('div');
+    actions.className = 'product-actions';
+    actions.append(
+      createProductButton('مشاهدة', 'click', productId),
+      createProductButton('شراء', 'purchase', productId)
+    );
 
-        </div>
+    card.append(name, price, tags, actions);
+    productsContainer.appendChild(card);
+  }
 
-      `).join("")}
-
-    </div>
-  `;
+  if (productsContainer.childElementCount > 0) {
+    recommendationsBox.append(title, productsContainer);
+  }
 }
 
-
-async function productAction(
-  type,
-  productId
-) {
-
-  await trackEvent(
-    type,
-    productId
-  );
-
+async function productAction(type, productId) {
+  await trackEvent(type, productId);
   await loadRecommendations();
 }
 
-
-// ====================
-// الملفات
-// ====================
-
-fileInput.addEventListener(
-  "change",
-  function() {
-
-    const file =
-      fileInput.files[0];
-
-    if (!file) return;
-
-    if (
-      file.size >
-      10 * 1024 * 1024
-    ) {
-
-      alert(
-        "اختر ملفاً أقل من 10 MB"
-      );
-
-      fileInput.value = "";
-      return;
-    }
-
-    selectedFile = file;
-
-    fileInfo.style.display =
-      "block";
-
-    fileInfo.textContent =
-      "📎 " + file.name;
+fileInput.addEventListener('change', () => {
+  const file = fileInput.files && fileInput.files[0];
+  if (!file) {
+    return;
   }
-);
 
+  selectFile(file);
+});
+
+removeFileButton.addEventListener('click', () => {
+  clearSelectedFile();
+  input.focus();
+});
 
 function fileToDataURL(file) {
-
-  return new Promise(
-    (resolve, reject) => {
-
-      const reader =
-        new FileReader();
-
-      reader.onload =
-        () => resolve(
-          reader.result
-        );
-
-      reader.onerror =
-        reject;
-
-      reader.readAsDataURL(file);
-    }
-  );
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error || new Error('تعذرت قراءة الملف'));
+    reader.readAsDataURL(file);
+  });
 }
 
-
-// ====================
-// الصوت - كلام إلى نص
-// ====================
+function resetMicrophoneButton() {
+  activeRecognition = null;
+  micButton.classList.remove('listening');
+  micButton.textContent = '🎤';
+  micButton.setAttribute('aria-label', 'بدء الإدخال الصوتي');
+  micButton.setAttribute('aria-pressed', 'false');
+  micButton.title = 'إدخال صوتي';
+}
 
 function startVoice() {
+  if (activeRecognition) {
+    try {
+      activeRecognition.stop();
+    } catch (error) {
+      console.log('Speech recognition stop error:', error);
+    }
+    resetMicrophoneButton();
+    return;
+  }
 
-  const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
   if (!SpeechRecognition) {
-
-    alert(
-      "التعرف الصوتي غير مدعوم في هذا المتصفح."
-    );
-
+    showToast('التعرف الصوتي غير مدعوم في هذا المتصفح.', 'error');
     return;
   }
 
-  const recognition =
-    new SpeechRecognition();
-
-  recognition.lang =
-    language.value;
-
-  recognition.interimResults =
-    false;
-
-  recognition.continuous =
-    false;
-
-
-  micButton.classList.add(
-    "listening"
-  );
-
-  micButton.textContent = "⏹️";
-
-
-  recognition.start();
-
-
-  recognition.onresult =
-    function(event) {
-
-      const text =
-        event.results[0][0]
-          .transcript;
-
-      input.value = text;
-
-      micButton.classList.remove(
-        "listening"
-      );
-
-      micButton.textContent =
-        "🎤";
-    };
-
-
-  recognition.onerror =
-    function() {
-
-      micButton.classList.remove(
-        "listening"
-      );
-
-      micButton.textContent =
-        "🎤";
-    };
-
-
-  recognition.onend =
-    function() {
-
-      micButton.classList.remove(
-        "listening"
-      );
-
-      micButton.textContent =
-        "🎤";
-    };
-}
-
-
-// ====================
-// قراءة الرد بصوت
-// ====================
-
-function speak(text) {
-
-  if (
-    !soundEnabled ||
-    !window.speechSynthesis
-  ) {
-    return;
-  }
-
-  speechSynthesis.cancel();
-
-  const utterance =
-    new SpeechSynthesisUtterance(
-      text
-    );
-
-  utterance.lang =
-    language.value;
-
-  utterance.rate = 1;
-
-  speechSynthesis.speak(
-    utterance
-  );
-}
-
-
-function toggleSound() {
-
-  soundEnabled =
-    !soundEnabled;
-
-  document.getElementById(
-    "soundBtn"
-  ).textContent =
-    soundEnabled
-      ? "🔊 الصوت"
-      : "🔇 صامت";
-
-  if (!soundEnabled) {
-    speechSynthesis.cancel();
-  }
-}
-
-
-// ====================
-// إرسال الرسالة
-// ====================
-
-async function sendMessage() {
-
-  const sendButton =
-    document.getElementById(
-      "sendButton"
-    );
-
-  const message =
-    input.value.trim();
-
-  if (
-    !message &&
-    !selectedFile
-  ) {
-    return;
-  }
-
-
-  if (message) {
-
-    trackEvent(
-      "search",
-      null,
-      message
-    );
-  }
-
-
-  let displayText =
-    message;
-
-  if (selectedFile) {
-
-    displayText +=
-      (displayText ? "\n" : "") +
-      "📎 " +
-      selectedFile.name;
-  }
-
-
-  const userMessage =
-    document.createElement(
-      "div"
-    );
-
-  userMessage.className =
-    "message user";
-
-  userMessage.textContent =
-    displayText;
-
-
-  chat.insertBefore(
-    userMessage,
-    document.getElementById(
-      "recommendations"
-    )
-  );
-
-
-  input.value = "";
-
-
-  const thinking =
-    document.createElement(
-      "div"
-    );
-
-  thinking.className =
-    "message assistant";
-
-  thinking.textContent =
-    "جاري التفكير...";
-
-
-  chat.insertBefore(
-    thinking,
-    document.getElementById(
-      "recommendations"
-    )
-  );
-
-
-  sendButton.disabled = true;
-
+  const recognition = new SpeechRecognition();
+  recognition.lang = language.value;
+  recognition.interimResults = false;
+  recognition.continuous = false;
+  activeRecognition = recognition;
+
+  micButton.classList.add('listening');
+  micButton.textContent = '⏹️';
+  micButton.setAttribute('aria-label', 'إيقاف الإدخال الصوتي');
+  micButton.setAttribute('aria-pressed', 'true');
+  micButton.title = 'إيقاف الاستماع';
+
+  recognition.onresult = event => {
+    const result = event.results && event.results[0] && event.results[0][0];
+    if (result && typeof result.transcript === 'string') {
+      input.value = result.transcript;
+      autoResizeInput();
+      input.focus();
+    }
+  };
+
+  recognition.onerror = event => {
+    if (event && event.error === 'not-allowed') {
+      showToast('تعذر الوصول إلى الميكروفون. تحقق من إذن المتصفح.', 'error');
+    }
+    resetMicrophoneButton();
+  };
+
+  recognition.onend = resetMicrophoneButton;
 
   try {
+    recognition.start();
+  } catch (error) {
+    resetMicrophoneButton();
+    console.log('Speech recognition error:', error);
+  }
+}
 
+function speak(text) {
+  if (!soundEnabled || !window.speechSynthesis || typeof text !== 'string') {
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  const voices = window.speechSynthesis.getVoices();
+  const hasArabic = /[؀-ۿ]/.test(text);
+  const hasLatin = /[A-Za-z]/.test(text);
+  let lang = 'ar-IQ';
+
+  if (hasLatin && !hasArabic) {
+    lang = 'en-US';
+  } else if (/[کگێەڕ]/.test(text)) {
+    lang = 'ckb-IQ';
+  }
+
+  utterance.lang = lang;
+  const languageCode = lang.split('-')[0].toLowerCase();
+  const matchingVoice = voices.find(voice =>
+    voice.lang.toLowerCase().startsWith(languageCode)
+  );
+
+  if (matchingVoice) {
+    utterance.voice = matchingVoice;
+  }
+
+  if (text.includes('!')) {
+    utterance.rate = 1.08;
+    utterance.pitch = 1.08;
+  } else if (text.includes('?') || text.includes('؟')) {
+    utterance.rate = 0.98;
+    utterance.pitch = 1.05;
+  } else if (text.length > 300) {
+    utterance.rate = 0.92;
+    utterance.pitch = 1;
+  }
+
+  window.speechSynthesis.speak(utterance);
+}
+
+function updateSoundButton() {
+  soundButton.textContent = soundEnabled ? '🔊 الصوت' : '🔇 صامت';
+  soundButton.setAttribute('aria-pressed', String(soundEnabled));
+  soundButton.setAttribute('aria-label', soundEnabled ? 'إيقاف قراءة الردود' : 'تشغيل قراءة الردود');
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  setStorageValue('localStorage', 'soundEnabled', soundEnabled ? 'on' : 'off');
+  updateSoundButton();
+
+  if (!soundEnabled && window.speechSynthesis) {
+    window.speechSynthesis.cancel();
+  }
+}
+
+function addChatMessage(text, role) {
+  const element = document.createElement('div');
+  element.className = `message ${role}`;
+  element.dir = 'auto';
+  element.textContent = text;
+  chat.insertBefore(element, recommendationsBox);
+  return element;
+}
+
+function addThinkingMessage() {
+  const element = document.createElement('div');
+  element.className = 'message assistant thinking';
+  element.setAttribute('role', 'status');
+  element.setAttribute('aria-label', 'جاري التفكير');
+
+  const label = document.createElement('span');
+  label.className = 'thinking-label';
+  label.textContent = 'جاري التفكير';
+
+  for (let index = 0; index < 3; index += 1) {
+    const dot = document.createElement('span');
+    dot.className = 'thinking-dot';
+    dot.setAttribute('aria-hidden', 'true');
+    element.appendChild(index === 0 ? label : dot);
+
+    if (index === 0) {
+      element.appendChild(dot);
+    }
+  }
+
+  chat.insertBefore(element, recommendationsBox);
+  return element;
+}
+
+function resolveThinkingMessage(element, text, isError = false) {
+  element.classList.remove('thinking');
+  element.classList.toggle('error', isError);
+  element.removeAttribute('role');
+  element.removeAttribute('aria-label');
+  element.dir = 'auto';
+  element.replaceChildren(document.createTextNode(text));
+}
+
+function isDeveloperCommand(message) {
+  const exactCommands = new Set([
+    'افحص المشروع',
+    'اقترح تطوير',
+    'نفّذ',
+    'نفذ',
+    'إلغاء التعديل',
+    'الغاء التعديل'
+  ]);
+
+  return exactCommands.has(message.trim());
+}
+
+function setSendingState(state) {
+  sending = state;
+  sendButton.disabled = state;
+  attachButton.disabled = state;
+  micButton.disabled = state;
+  removeFileButton.disabled = state;
+  fileInput.disabled = state;
+  input.disabled = state;
+  inputArea.setAttribute('aria-busy', String(state));
+  sendButton.setAttribute('aria-busy', String(state));
+  sendButton.classList.toggle('is-sending', state);
+  sendLabel.textContent = state ? 'جارٍ الإرسال' : 'إرسال';
+}
+
+async function sendMessage() {
+  if (sending) {
+    return;
+  }
+
+  const message = input.value.trim();
+  if (!message && !selectedFile) {
+    showToast('اكتب رسالة أو أرفق ملفاً أولاً.');
+    input.focus();
+    return;
+  }
+
+  const fileForRequest = selectedFile;
+  const displayText = [message, fileForRequest ? `📎 ${fileForRequest.name}` : '']
+    .filter(Boolean)
+    .join('\n');
+
+  setSendingState(true);
+  addChatMessage(displayText, 'user');
+  const thinking = addThinkingMessage();
+  input.value = '';
+  autoResizeInput();
+  scrollToBottom(true);
+
+  if (message) {
+    void trackEvent('search', null, message);
+  }
+
+  try {
     let fileData = null;
     let fileName = null;
     let fileType = null;
 
-
-    if (selectedFile) {
-
-      fileData =
-        await fileToDataURL(
-          selectedFile
-        );
-
-      fileName =
-        selectedFile.name;
-
-      fileType =
-        selectedFile.type;
+    if (fileForRequest) {
+      fileData = await fileToDataURL(fileForRequest);
+      fileName = fileForRequest.name;
+      fileType = fileForRequest.type;
     }
 
+    const developerCommand = isDeveloperCommand(message);
+    let devToken = getStorageValue('sessionStorage', 'devAdminToken') || '';
 
-    const response =
-      await fetch("/chat", {
+    if (developerCommand && !devToken) {
+      devToken = window.prompt('أدخل رمز المطوّر:') || '';
+      if (!devToken) {
+        throw new Error('لم يتم إدخال رمز المطوّر');
+      }
+      setStorageValue('sessionStorage', 'devAdminToken', devToken);
+    }
 
-        method: "POST",
+    const headers = { 'Content-Type': 'application/json' };
+    if (developerCommand && devToken) {
+      headers.Authorization = `Bearer ${devToken}`;
+    }
 
-        headers: {
-          "Content-Type":
-            "application/json"
-        },
+    const response = await fetch('/chat', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        message: message || 'حلل الملف أو الصورة المرفقة.',
+        fileData,
+        fileName,
+        fileType
+      })
+    });
 
-        body: JSON.stringify({
-          message:
-            message ||
-            "حلل الملف أو الصورة المرفقة.",
-          fileData,
-          fileName,
-          fileType
-        })
-      });
+    let data;
+    try {
+      data = await response.json();
+    } catch (error) {
+      throw new Error('استجابة الخادم غير صالحة');
+    }
 
+    const rawReply = data && (data.reply || data.error);
+    const reply = typeof rawReply === 'string' && rawReply.trim()
+      ? rawReply
+      : response.ok
+        ? 'لم يصل رد.'
+        : 'تعذر إكمال الطلب.';
 
-    const data =
-      await response.json();
+    resolveThinkingMessage(thinking, reply, !response.ok);
 
+    if (response.status === 401 && developerCommand) {
+      removeStorageValue('sessionStorage', 'devAdminToken');
+    }
 
-    const reply =
-      data.reply ||
-      data.error ||
-      "لم يصل رد.";
-
-
-    thinking.textContent =
-      reply;
-
-
-    speak(reply);
-
-
+    if (response.ok) {
+      speak(reply);
+    }
   } catch (error) {
-
-    thinking.textContent =
-      "حدث خطأ في الاتصال.";
-
+    const errorMessage = error instanceof Error && error.message
+      ? `حدث خطأ: ${error.message}`
+      : 'حدث خطأ في الاتصال.';
+    resolveThinkingMessage(thinking, errorMessage, true);
+    showToast(errorMessage, 'error');
+  } finally {
+    clearSelectedFile();
+    setSendingState(false);
+    await loadRecommendations();
+    scrollToBottom(true);
+    input.focus();
   }
-
-
-  selectedFile = null;
-
-  fileInput.value = "";
-
-  fileInfo.style.display =
-    "none";
-
-  fileInfo.textContent = "";
-
-  sendButton.disabled =
-    false;
-
-
-  await loadRecommendations();
-
-
-  chat.scrollTop =
-    chat.scrollHeight;
 }
 
+input.addEventListener('input', autoResizeInput);
 
-// ====================
-// Enter
-// ====================
-
-input.addEventListener(
-  "keydown",
-  function(event) {
-
-    if (event.key === "Enter") {
-      sendMessage();
-    }
-  }
-);
-
-
-// ====================
-// PWA تثبيت التطبيق
-// ====================
-
-window.addEventListener(
-  "beforeinstallprompt",
-  event => {
-
+input.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
     event.preventDefault();
-
-    installPrompt = event;
-
-    document.getElementById(
-      "installBtn"
-    ).style.display =
-      "inline-block";
+    void sendMessage();
   }
-);
+});
 
+attachButton.addEventListener('click', () => fileInput.click());
+micButton.addEventListener('click', startVoice);
+soundButton.addEventListener('click', toggleSound);
+sendButton.addEventListener('click', () => void sendMessage());
 
-document.getElementById(
-  "installBtn"
-).addEventListener(
-  "click",
-  async () => {
+language.addEventListener('change', () => {
+  setStorageValue('localStorage', 'voiceLanguage', language.value);
+});
 
-    if (!installPrompt) return;
-
-    installPrompt.prompt();
-
-    await installPrompt
-      .userChoice;
-
-    installPrompt = null;
-  }
-);
-
-
-// ====================
-// Service Worker
-// ====================
-
-if (
-  "serviceWorker"
-  in navigator
-) {
-
-  navigator.serviceWorker
-    .register("/sw.js")
-    .catch(error =>
-      console.log(
-        "SW error:",
-        error
-      )
-    );
+for (const eventName of ['dragenter', 'dragover']) {
+  inputArea.addEventListener(eventName, event => {
+    event.preventDefault();
+    if (!sending) {
+      inputArea.classList.add('dragging');
+    }
+  });
 }
 
+for (const eventName of ['dragleave', 'drop']) {
+  inputArea.addEventListener(eventName, event => {
+    event.preventDefault();
+    inputArea.classList.remove('dragging');
+  });
+}
 
-loadRecommendations();
+inputArea.addEventListener('drop', event => {
+  if (sending) {
+    return;
+  }
 
+  const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+  if (file) {
+    selectFile(file);
+  }
+});
+
+window.addEventListener('online', updateConnectionStatus);
+window.addEventListener('offline', updateConnectionStatus);
+
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  installPrompt = event;
+  installButton.hidden = false;
+});
+
+window.addEventListener('appinstalled', () => {
+  installPrompt = null;
+  installButton.hidden = true;
+  showToast('تم تثبيت التطبيق بنجاح.');
+});
+
+installButton.addEventListener('click', async () => {
+  if (!installPrompt) {
+    return;
+  }
+
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt = null;
+  installButton.hidden = true;
+});
+
+const storedLanguage = getStorageValue('localStorage', 'voiceLanguage');
+if (storedLanguage && Array.from(language.options).some(option => option.value === storedLanguage)) {
+  language.value = storedLanguage;
+}
+
+updateConnectionStatus();
+updateSoundButton();
+autoResizeInput();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(error => {
+    console.log('SW error:', error);
+  });
+}
+
+void loadRecommendations();
+</script>
+
+<div
+  id="developerOverlay"
+  onclick="developerOverlayClick(event)"
+>
+  <div
+    id="developerPanel"
+  >
+    <div class="dev-panel-header">
+      <h2>
+        🛠 تطوير Smart Agent
+      </h2>
+      <button
+        class="dev-close"
+        onclick="closeDeveloperPanel()"
+        type="button"
+      >
+        ✕
+      </button>
+    </div>
+    <div class="dev-card">
+      <label>
+        🔐 Developer Token
+      </label>
+      <input
+        id="developerTokenInput"
+        type="password"
+        placeholder="أدخل Developer Token"
+        autocomplete="off"
+      >
+      <div class="dev-note">
+        التوكن يبقى داخل جلسة البرنامج فقط.
+      </div>
+      <button
+        class="dev-action dev-gray"
+        onclick="developerCheckConnection()"
+        type="button"
+      >
+        فحص الاتصال
+      </button>
+      <div
+        id="developerConnectionStatus"
+        class="dev-status"
+      >
+        لم يتم الفحص
+      </div>
+    </div>
+    <div class="dev-card">
+      <label>
+        🧠 أمر التطوير
+      </label>
+      <textarea
+        id="developerRequestInput"
+        placeholder="مثال: حسن معالجة الأخطاء ولا تغير الواجهة"
+      ></textarea>
+      <button
+        class="dev-action dev-blue"
+        onclick="developerCreateProposal()"
+        type="button"
+      >
+        إنشاء اقتراح
+      </button>
+      <div
+        id="developerRequestStatus"
+        class="dev-status"
+      >
+        لا يوجد طلب حالياً
+      </div>
+    </div>
+    <div class="dev-card">
+      <label>
+        📋 الاقتراح المنتظر
+      </label>
+      <button
+        class="dev-action dev-gray"
+        onclick="developerLoadPending()"
+        type="button"
+      >
+        تحديث
+      </button>
+      <div
+        id="developerPendingStatus"
+        class="dev-status"
+      >
+        لا يوجد اقتراح معروض
+      </div>
+      <div class="dev-actions">
+        <button
+          class="dev-action dev-green"
+          onclick="developerApply()"
+          type="button"
+        >
+          ✅ نفّذ
+        </button>
+        <button
+          class="dev-action dev-red"
+          onclick="developerCancel()"
+          type="button"
+        >
+          ❌ إلغاء
+        </button>
+      </div>
+    </div>
+    <div class="dev-card">
+      <label>
+        🔍 فحص المشروع
+      </label>
+      <button
+        class="dev-action dev-gray"
+        onclick="developerScan()"
+        type="button"
+      >
+        افحص المشروع
+      </button>
+      <div
+        id="developerScanStatus"
+        class="dev-status"
+      >
+        لم يتم الفحص
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script id="developer-panel-script">
+function developerGetToken() {
+  const input = document.getElementById("developerTokenInput");
+  const typed = input ? input.value.trim() : "";
+  if (typed) {
+    sessionStorage.setItem(
+      "smartAgentDeveloperToken",
+      typed
+    );
+    return typed;
+  }
+  return sessionStorage.getItem(
+    "smartAgentDeveloperToken"
+  ) || "";
+}
+function openDeveloperPanel() {
+  const overlay = document.getElementById("developerOverlay");
+  const tokenInput = document.getElementById("developerTokenInput");
+  if (tokenInput && !tokenInput.value) {
+    tokenInput.value = sessionStorage.getItem(
+      "smartAgentDeveloperToken"
+    ) || "";
+  }
+  if (overlay) {
+    overlay.classList.add("open");
+  }
+}
+function closeDeveloperPanel() {
+  const overlay = document.getElementById("developerOverlay");
+  if (overlay) {
+    overlay.classList.remove("open");
+  }
+}
+function developerOverlayClick(event) {
+  if (event.target.id === "developerOverlay") {
+    closeDeveloperPanel();
+  }
+}
+async function developerApi(url, options) {
+  const token = developerGetToken();
+  if (!token) {
+    throw new Error("أدخل Developer Token أولاً");
+  }
+  const config = options || {};
+  const response = await fetch(
+    url,
+    {
+      ...config,
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token,
+        ...(config.headers || {})
+      }
+    }
+  );
+  let data = {};
+  try {
+    data = await response.json();
+  } catch (error) {}
+  if (!response.ok) {
+    if (response.status === 401) {
+      throw new Error("Developer Token غير صحيح");
+    }
+    throw new Error(
+      data.error ||
+      data.reply ||
+      "HTTP " + response.status
+    );
+  }
+  return data;
+}
+async function developerCheckConnection() {
+  const box = document.getElementById("developerConnectionStatus");
+  box.textContent = "جاري الاتصال...";
+  try {
+    const data = await developerApi(
+      "/developer/phone-status"
+    );
+    box.textContent =
+      "✅ السيرفر متصل\n" +
+      "اقتراح منتظر: " +
+      (data.hasPendingProposal ? "نعم" : "لا");
+  } catch (error) {
+    box.textContent = "❌ " + error.message;
+  }
+}
+async function developerCreateProposal() {
+  const input = document.getElementById("developerRequestInput");
+  const box = document.getElementById("developerRequestStatus");
+  const request = input.value.trim();
+  if (!request) {
+    box.textContent = "⚠️ اكتب أمر التطوير أولاً";
+    return;
+  }
+  box.textContent = "🧠 جاري تحليل المشروع...";
+  try {
+    const data = await developerApi(
+      "/developer/ai-propose",
+      {
+        method: "POST",
+        body: JSON.stringify({ request: request })
+      }
+    );
+    if (data.action === "none") {
+      box.textContent =
+        "✅ " +
+        (data.reason || "لا يوجد تعديل ضروري");
+      return;
+    }
+    box.textContent =
+      "💡 تم إنشاء اقتراح\n\n" +
+      "الملف: " +
+      (data.file || "غير محدد") +
+      "\n\nالسبب:\n" +
+      (data.reason || "");
+    await developerLoadPending();
+  } catch (error) {
+    box.textContent = "❌ " + error.message;
+  }
+}
+async function developerLoadPending() {
+  const box = document.getElementById("developerPendingStatus");
+  box.textContent = "جاري القراءة...";
+  try {
+    const data = await developerApi(
+      "/developer/pending"
+    );
+    const proposal = data.proposal;
+    if (!proposal) {
+      box.textContent = "لا يوجد اقتراح منتظر";
+      return;
+    }
+    let text = "✅ يوجد اقتراح جاهز";
+    if (proposal.title) {
+      text += "\n\nالعنوان:\n" + proposal.title;
+    }
+    if (proposal.file) {
+      text += "\n\nالملف:\n" + proposal.file;
+    }
+    if (proposal.reason) {
+      text += "\n\nالسبب:\n" + proposal.reason;
+    }
+    if (Array.isArray(proposal.changes)) {
+      text += "\n\nعدد التغييرات: " + proposal.changes.length;
+    }
+    box.textContent = text;
+  } catch (error) {
+    box.textContent = "❌ " + error.message;
+  }
+}
+async function developerApply() {
+  if (!confirm("تنفيذ التعديل المقترح الآن؟")) {
+    return;
+  }
+  const box = document.getElementById("developerPendingStatus");
+  box.textContent = "⏳ جاري التنفيذ والفحص...";
+  try {
+    const data = await developerApi(
+      "/developer/apply",
+      {
+        method: "POST",
+        body: JSON.stringify({ command: "نفّذ" })
+      }
+    );
+    box.textContent =
+      "✅ تم تنفيذ التطوير بنجاح\n" +
+      (data.backupId ?
+        "Backup: " + data.backupId :
+        "✅ تم إنشاء Backup");
+  } catch (error) {
+    box.textContent =
+      "❌ فشل التنفيذ:\n" + error.message;
+  }
+}
+async function developerCancel() {
+  if (!confirm("إلغاء الاقتراح الحالي؟")) {
+    return;
+  }
+  const box = document.getElementById("developerPendingStatus");
+  try {
+    const data = await developerApi(
+      "/developer/cancel",
+      {
+        method: "POST",
+        body: JSON.stringify({})
+      }
+    );
+    box.textContent =
+      "✅ " +
+      (data.message || "تم الإلغاء");
+  } catch (error) {
+    box.textContent = "❌ " + error.message;
+  }
+}
+async function developerScan() {
+  const box = document.getElementById("developerScanStatus");
+  box.textContent = "🔍 جاري فحص المشروع...";
+  try {
+    const data = await developerApi(
+      "/developer/scan"
+    );
+    if (data.errorsFound === 0) {
+      box.textContent = "✅ المشروع سليم";
+      return;
+    }
+    let text =
+      "⚠️ عدد الأخطاء: " +
+      data.errorsFound;
+    const errors = Array.isArray(data.results)
+      ? data.results.filter(function(item) { return item.ok === false; })
+      : [];
+    errors.forEach(function(item) {
+      text += 
+        "\n\n" +
+        (item.file || "ملف") +
+        ":\n" +
+        (item.error || "خطأ");
+    });
+    box.textContent = text;
+  } catch (error) {
+    box.textContent = "❌ " + error.message;
+  }
+}
 </script>
 
 </body>

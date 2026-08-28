@@ -13,6 +13,17 @@ const eventsFile = path.join(
   "events.json"
 );
 
+const allowedEventTypes = new Set([
+  "view",
+  "click",
+  "search",
+  "favorite",
+  "cart",
+  "purchase"
+]);
+
+const USER_EVENT_HALF_LIFE_DAYS = 30;
+
 function loadJson(file, fallback) {
   try {
     if (!fs.existsSync(file)) {
@@ -39,20 +50,59 @@ function loadJson(file, fallback) {
   }
 }
 
+function loadArray(file) {
+  const data = loadJson(file, []);
+  return Array.isArray(data) ? data : [];
+}
+
 function saveJson(file, data) {
-  fs.writeFileSync(
-    file,
-    JSON.stringify(
-      data,
-      null,
-      2
-    ),
-    "utf8"
-  );
+  const directory = path.dirname(file);
+  const temporaryFile = `${file}.${process.pid}.tmp`;
+
+  fs.mkdirSync(directory, {
+    recursive: true
+  });
+
+  try {
+    fs.writeFileSync(
+      temporaryFile,
+      JSON.stringify(data, null, 2),
+      "utf8"
+    );
+
+    fs.renameSync(
+      temporaryFile,
+      file
+    );
+  } catch (error) {
+    try {
+      if (fs.existsSync(temporaryFile)) {
+        fs.unlinkSync(temporaryFile);
+      }
+    } catch (cleanupError) {
+      console.error(
+        "Temporary file cleanup error:",
+        cleanupError.message
+      );
+    }
+
+    throw error;
+  }
+}
+
+function normalizeArabic(text = "") {
+  return String(text)
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/\u0640/g, "")
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/[ىئ]/g, "ي")
+    .replace(/ؤ/g, "و")
+    .replace(/ء/g, "");
 }
 
 function normalizeText(text = "") {
-  return text
+  return normalizeArabic(String(text))
     .toLowerCase()
     .replace(/[^\p{L}\p{N}\s]/gu, " ")
     .replace(/\s+/g, " ")
@@ -60,12 +110,25 @@ function normalizeText(text = "") {
 }
 
 function textWords(text = "") {
-  return normalizeText(text)
+  const normalized = normalizeText(text);
+  if (!normalized) {
+    return [];
+  }
+
+  const rawWords = normalized
     .split(" ")
-    .filter(
-      word =>
-        word.length > 1
-    );
+    .filter(word => word.length > 1);
+
+  const wordsSet = new Set();
+
+  for (const word of rawWords) {
+    wordsSet.add(word);
+    if (word.length > 3 && word.startsWith("ال")) {
+      wordsSet.add(word.slice(2));
+    }
+  }
+
+  return Array.from(wordsSet);
 }
 
 function recordEvent({
@@ -74,19 +137,40 @@ function recordEvent({
   type,
   searchText = ""
 }) {
-  const events =
-    loadJson(
-      eventsFile,
-      []
-    );
+  const normalizedUserId =
+    typeof userId === "string"
+      ? userId.trim().slice(0, 128)
+      : "";
+
+  const normalizedProductId =
+    typeof productId === "string"
+      ? productId.trim().slice(0, 128)
+      : null;
+
+  const normalizedType =
+    typeof type === "string"
+      ? type.trim().toLowerCase()
+      : "";
+
+  if (!normalizedUserId) {
+    throw new Error("userId غير صالح");
+  }
+
+  if (!allowedEventTypes.has(normalizedType)) {
+    throw new Error("نوع الحدث غير صالح");
+  }
+
+  const events = loadArray(eventsFile);
 
   events.push({
-    userId,
-    productId,
-    type,
-    searchText,
-    time:
-      new Date().toISOString()
+    userId: normalizedUserId,
+    productId: normalizedProductId,
+    type: normalizedType,
+    searchText:
+      typeof searchText === "string"
+        ? searchText.trim().slice(0, 500)
+        : "",
+    time: new Date().toISOString()
   });
 
   if (events.length > 5000) {
@@ -96,10 +180,7 @@ function recordEvent({
     );
   }
 
-  saveJson(
-    eventsFile,
-    events
-  );
+  saveJson(eventsFile, events);
 }
 
 function getActionWeight(type) {
@@ -115,50 +196,64 @@ function getActionWeight(type) {
   return weights[type] || 1;
 }
 
-function getUserEvents(userId) {
-  const events =
-    loadJson(
-      eventsFile,
-      []
-    );
+function getEventRecencyWeight(
+  eventTime,
+  now = Date.now()
+) {
+  const parsedTime = Date.parse(eventTime);
 
-  return events.filter(
-    event =>
-      event.userId === userId
+  if (!Number.isFinite(parsedTime)) {
+    return 0.25;
+  }
+
+  const ageMilliseconds = Math.max(
+    0,
+    now - parsedTime
+  );
+
+  const ageDays =
+    ageMilliseconds /
+    (1000 * 60 * 60 * 24);
+
+  return Math.pow(
+    0.5,
+    ageDays / USER_EVENT_HALF_LIFE_DAYS
   );
 }
 
-function buildUserProfile(userId) {
-  const products =
-    loadJson(
-      productsFile,
-      []
-    );
+function getUserEvents(userId, events) {
+  return events.filter(
+    event => event.userId === userId
+  );
+}
 
-  const userEvents =
-    getUserEvents(userId);
-
+function buildUserProfile(
+  userEvents,
+  productById
+) {
   const categoryScores = {};
   const tagScores = {};
   const searchWords = {};
+  const now = Date.now();
 
   let totalPrice = 0;
   let priceCount = 0;
 
   for (const event of userEvents) {
+    const recencyWeight =
+      getEventRecencyWeight(
+        event.time,
+        now
+      );
 
     if (
       event.type === "search" &&
       event.searchText
     ) {
-      const words =
-        textWords(
-          event.searchText
-        );
-
-      for (const word of words) {
+      for (const word of textWords(event.searchText)) {
         searchWords[word] =
-          (searchWords[word] || 0) + 2;
+          (searchWords[word] || 0) +
+          2 * recencyWeight;
       }
     }
 
@@ -166,49 +261,34 @@ function buildUserProfile(userId) {
       continue;
     }
 
-    const product =
-      products.find(
-        item =>
-          item.id ===
-          event.productId
-      );
+    const product = productById.get(
+      event.productId
+    );
 
     if (!product) {
       continue;
     }
 
     const weight =
-      getActionWeight(
-        event.type
-      );
+      getActionWeight(event.type) *
+      recencyWeight;
 
-    categoryScores[
-      product.category
-    ] =
-      (
-        categoryScores[
-          product.category
-        ] || 0
-      ) + weight;
+    if (product.category) {
+      categoryScores[product.category] =
+        (categoryScores[product.category] || 0) +
+        weight;
+    }
 
-    for (
-      const tag
-      of product.tags || []
-    ) {
+    for (const tag of product.tags || []) {
       tagScores[tag] =
-        (
-          tagScores[tag] || 0
-        ) + weight;
+        (tagScores[tag] || 0) + weight;
     }
 
     if (
-      typeof product.price ===
-      "number"
+      typeof product.price === "number" &&
+      Number.isFinite(product.price)
     ) {
-      totalPrice +=
-        product.price *
-        weight;
-
+      totalPrice += product.price * weight;
       priceCount += weight;
     }
   }
@@ -217,66 +297,48 @@ function buildUserProfile(userId) {
     categoryScores,
     tagScores,
     searchWords,
-
     preferredPrice:
       priceCount > 0
-        ? totalPrice /
-          priceCount
+        ? totalPrice / priceCount
         : null
   };
 }
 
-function getTrendingScores() {
-  const events =
-    loadJson(
-      eventsFile,
-      []
-    );
-
+function getTrendingScores(events) {
   const scores = {};
   const now = Date.now();
 
   for (const event of events) {
-
     if (!event.productId) {
       continue;
     }
 
-    const age =
-      now -
-      new Date(
-        event.time
-      ).getTime();
+    const eventTime = Date.parse(event.time);
 
-    const hoursOld =
-      age /
-      (1000 * 60 * 60);
-
-    if (hoursOld > 168) {
+    if (!Number.isFinite(eventTime)) {
       continue;
     }
 
-    const freshness =
-      Math.max(
-        0.2,
-        1 -
-        hoursOld / 168
-      );
+    const hoursOld =
+      (now - eventTime) /
+      (1000 * 60 * 60);
+
+    if (hoursOld < 0 || hoursOld > 168) {
+      continue;
+    }
+
+    const freshness = Math.max(
+      0.2,
+      1 - hoursOld / 168
+    );
 
     const weight =
-      getActionWeight(
-        event.type
-      ) *
+      getActionWeight(event.type) *
       freshness;
 
-    scores[
-      event.productId
-    ] =
-      (
-        scores[
-          event.productId
-        ] || 0
-      ) + weight;
+    scores[event.productId] =
+      (scores[event.productId] || 0) +
+      weight;
   }
 
   return scores;
@@ -288,31 +350,33 @@ function getProductSearchScore(
 ) {
   let score = 0;
 
-  const productText =
-    normalizeText(
-      [
-        product.name,
-        product.category,
-        ...(product.tags || [])
-      ].join(" ")
-    );
+  const productTextParts = [
+    product.name,
+    product.category,
+    ...(Array.isArray(product.tags) ? product.tags : []),
+    product.description
+  ].filter(Boolean);
 
-  for (
-    const [
-      word,
-      weight
-    ]
-    of Object.entries(
-      searchWords
-    )
-  ) {
-    if (
-      productText.includes(
-        word
-      )
+  const productText = normalizeText(productTextParts.join(" "));
+  const productWordSet = new Set(textWords(productText));
+
+  for (const [word, weight] of Object.entries(
+    searchWords
+  )) {
+    if (!word) continue;
+
+    const unalWord =
+      word.length > 3 && word.startsWith("ال")
+        ? word.slice(2)
+        : word;
+
+    if (productWordSet.has(word) || productWordSet.has(unalWord)) {
+      score += weight * 8;
+    } else if (
+      productText.includes(word) ||
+      (unalWord.length > 2 && productText.includes(unalWord))
     ) {
-      score +=
-        weight * 5;
+      score += weight * 4;
     }
   }
 
@@ -327,95 +391,79 @@ function scoreProduct(
   let score = 0;
 
   score +=
-    (product.popularity || 0)
-    * 0.05;
+    (Number(product.popularity) || 0) *
+    0.05;
 
   score +=
-    (
-      trendingScores[
-        product.id
-      ] || 0
-    ) * 1.5;
+    (trendingScores[product.id] || 0) *
+    1.5;
 
-  score +=
-    (
-      profile.categoryScores[
-        product.category
-      ] || 0
-    ) * 3;
+  const normalizedProductCat = normalizeText(product.category || "");
+  let matchedCatScore = 0;
 
-  for (
-    const tag
-    of product.tags || []
-  ) {
-    score +=
-      (
-        profile.tagScores[
-          tag
-        ] || 0
-      ) * 2;
+  for (const [cat, catWeight] of Object.entries(profile.categoryScores)) {
+    if (cat === product.category || (normalizedProductCat && normalizeText(cat) === normalizedProductCat)) {
+      matchedCatScore += catWeight;
+    }
   }
+  score += matchedCatScore * 3;
 
-  score +=
-    getProductSearchScore(
-      product,
-      profile.searchWords
-    );
+  const normalizedProductTags = (Array.isArray(product.tags) ? product.tags : []).map(normalizeText);
+  let matchedTagScore = 0;
+
+  for (const [tag, tagWeight] of Object.entries(profile.tagScores)) {
+    const normTag = normalizeText(tag);
+    if ((product.tags || []).includes(tag) || (normTag && normalizedProductTags.includes(normTag))) {
+      matchedTagScore += tagWeight;
+    }
+  }
+  score += matchedTagScore * 2;
+
+  score += getProductSearchScore(
+    product,
+    profile.searchWords
+  );
 
   if (
-    profile.preferredPrice &&
-    typeof product.price ===
-    "number"
+    profile.preferredPrice !== null &&
+    typeof product.price === "number" &&
+    Number.isFinite(product.price)
   ) {
-    const difference =
-      Math.abs(
-        product.price -
-        profile.preferredPrice
-      );
+    const difference = Math.abs(
+      product.price -
+      profile.preferredPrice
+    );
 
-    const priceScore =
-      Math.max(
-        0,
-        10 -
-        (
-          difference /
+    const priceScore = Math.max(
+      0,
+      10 -
+        (difference /
           Math.max(
             profile.preferredPrice,
             1
-          )
-        ) * 10
-      );
+          )) *
+          10
+    );
 
     score += priceScore;
   }
 
-  if (
-    (product.stock || 0)
-    <= 0
-  ) {
+  if ((Number(product.stock) || 0) <= 0) {
     score -= 1000;
   }
 
   return score;
 }
 
-function getPurchasedIds(
-  userId
-) {
-  const events =
-    getUserEvents(userId);
-
+function getPurchasedIds(userEvents) {
   return new Set(
-    events
+    userEvents
       .filter(
         event =>
-          event.type ===
-          "purchase"
-      )
-      .map(
-        event =>
+          event.type === "purchase" &&
           event.productId
       )
+      .map(event => event.productId)
   );
 }
 
@@ -423,57 +471,72 @@ function getRecommendations(
   userId,
   limit = 5
 ) {
-  const products =
-    loadJson(
-      productsFile,
-      []
-    );
+  const products = loadArray(productsFile);
+  const events = loadArray(eventsFile);
 
-  const profile =
-    buildUserProfile(
-      userId
-    );
+  const normalizedUserId =
+    typeof userId === "string"
+      ? userId.trim().slice(0, 128)
+      : "";
+
+  if (!normalizedUserId) {
+    throw new Error("userId غير صالح");
+  }
+
+  const normalizedLimit = Math.min(
+    50,
+    Math.max(
+      1,
+      Number.isInteger(limit)
+        ? limit
+        : 5
+    )
+  );
+
+  const productById = new Map(
+    products
+      .filter(product => product && product.id)
+      .map(product => [product.id, product])
+  );
+
+  const userEvents = getUserEvents(
+    normalizedUserId,
+    events
+  );
+
+  const profile = buildUserProfile(
+    userEvents,
+    productById
+  );
 
   const trendingScores =
-    getTrendingScores();
+    getTrendingScores(events);
 
   const purchasedIds =
-    getPurchasedIds(
-      userId
-    );
+    getPurchasedIds(userEvents);
 
   return products
-    .map(
-      product => ({
-        ...product,
-
-        recommendationScore:
-          scoreProduct(
-            product,
-            profile,
-            trendingScores
-          )
-      })
-    )
-
     .filter(
       product =>
-        product.stock > 0 &&
-        !purchasedIds.has(
-          product.id
-        )
+        product &&
+        product.id &&
+        Number(product.stock) > 0 &&
+        !purchasedIds.has(product.id)
     )
-
+    .map(product => ({
+      ...product,
+      recommendationScore: scoreProduct(
+        product,
+        profile,
+        trendingScores
+      )
+    }))
     .sort(
       (a, b) =>
         b.recommendationScore -
         a.recommendationScore
     )
-
-    .slice(
-      0,
-      limit
-    );
+    .slice(0, normalizedLimit);
 }
 
 module.exports = {
